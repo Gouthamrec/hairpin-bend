@@ -1,0 +1,444 @@
+<!-- <!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Live Navigation Tracking</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+margin:0;
+padding:0;
+}
+
+#map{
+height:100vh;
+width:100%;
+}
+
+#coords{
+position:absolute;
+top:10px;
+left:10px;
+background:white;
+padding:10px;
+z-index:1000;
+font-family:Arial;
+border-radius:6px;
+box-shadow:0 0 5px rgba(0,0,0,0.3);
+}
+
+.rotated-icon{
+transform-origin:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="coords">
+Lat: -- <br>
+Lng: -- <br>
+Accuracy: --
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// Map start location
+var map = L.map('map').setView([12.9249,80.1000],12);
+
+
+// Map tiles
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+
+// Vehicle icon
+var vehicleIcon = L.icon({
+iconUrl:'mark.webp',
+iconSize:[50,50],
+iconAnchor:[25,25],
+className:'rotated-icon'
+});
+
+
+// GPS marker
+var marker = L.marker([12.9249,80.1000],{icon:vehicleIcon}).addTo(map);
+
+
+// Camera icon
+var cameraIcon = L.icon({
+iconUrl:'https://cdn-icons-png.flaticon.com/512/149/149852.png',
+iconSize:[40,40],
+iconAnchor:[20,40]
+});
+
+
+// ESP32 CAM LOCATION
+var camLat = 13.009751391536497;
+var camLng = 80.0038254261017;
+
+
+// Camera marker
+var camMarker = L.marker([camLat,camLng],{icon:cameraIcon}).addTo(map);
+
+
+// Camera popup with live feed
+camMarker.bindPopup(`
+<h3>ESP32 Camera Feed</h3>
+<img src="http://10.137.254.228" width="400">
+`);
+
+
+// CLICK EVENT → GET LAT LONG
+
+var clickMarker;
+
+map.on('click', function(e){
+
+var lat = e.latlng.lat;
+var lng = e.latlng.lng;
+
+console.log("Clicked Latitude:",lat);
+console.log("Clicked Longitude:",lng);
+
+document.getElementById("coords").innerHTML =
+"Clicked Lat: "+lat+
+"<br>Clicked Lng: "+lng;
+
+if(clickMarker){
+map.removeLayer(clickMarker);
+}
+
+clickMarker = L.marker([lat,lng]).addTo(map);
+
+});
+
+
+// GPS UPDATE FUNCTION
+
+function updateLocation(position){
+
+var lat = position.coords.latitude;
+var lng = position.coords.longitude;
+var accuracy = position.coords.accuracy;
+
+console.log("Latitude:",lat);
+console.log("Longitude:",lng);
+
+var location = [lat,lng];
+
+marker.setLatLng(location);
+
+map.setView(location,17);
+
+document.getElementById("coords").innerHTML =
+"Lat: "+lat+
+"<br>Lng: "+lng+
+"<br>Accuracy: "+accuracy+" m";
+
+}
+
+
+// START GPS TRACKING
+
+navigator.geolocation.watchPosition(
+
+updateLocation,
+
+function(error){
+console.log("GPS Error:",error);
+},
+
+{
+enableHighAccuracy:true,
+maximumAge:0,
+timeout:1000
+}
+
+);
+
+
+// COMPASS ROTATION
+
+window.addEventListener("deviceorientationabsolute", rotateMarker, true);
+window.addEventListener("deviceorientation", rotateMarker, true);
+
+function rotateMarker(event){
+
+var heading;
+
+if(event.webkitCompassHeading){
+heading = event.webkitCompassHeading;
+}
+else{
+heading = event.alpha;
+}
+
+if(heading !== null){
+
+var icon = document.querySelector(".rotated-icon");
+
+if(icon){
+icon.style.transform = "rotate(" + heading + "deg)";
+}
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html> -->
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Live Navigation Tracking</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+margin:0;
+padding:0;
+}
+
+#map{
+height:100vh;
+width:100%;
+}
+
+#coords{
+position:absolute;
+top:10px;
+left:10px;
+background:white;
+padding:10px;
+z-index:1000;
+font-family:Arial;
+border-radius:6px;
+box-shadow:0 0 5px rgba(0,0,0,0.3);
+}
+
+.rotated-icon{
+transform-origin:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="coords">
+Lat: -- <br>
+Lng: -- <br>
+Accuracy: --
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// MAP START
+var map = L.map('map').setView([12.9249,80.1000],12);
+
+// MAP TILES
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+
+// VEHICLE ICON
+var vehicleIcon = L.icon({
+iconUrl:'mark.webp',
+iconSize:[5,5],
+iconAnchor:[2,2],
+className:'rotated-icon'
+});
+
+
+// GPS MARKER
+var marker = L.marker([12.9249,80.1000],{icon:vehicleIcon}).addTo(map);
+
+
+// CAMERA ICON
+var cameraIcon = L.icon({
+iconUrl:'https://cdn-icons-png.flaticon.com/512/149/149852.png',
+iconSize:[40,40],
+iconAnchor:[20,40]
+});
+
+
+
+
+var camLat = 12.908787876139153;
+var camLng = 80.15167415142061;
+
+// CAMERA MARKER
+var camMarker = L.marker([camLat,camLng],{icon:cameraIcon}).addTo(map);
+
+
+// CAMERA POPUP
+camMarker.bindPopup(`
+<h3>ESP32 Camera Feed</h3>
+<img src="http://10.15.190.228" width="400">
+`);
+
+
+// CLICK EVENT
+var clickMarker;
+
+map.on('click', function(e){
+
+var lat = e.latlng.lat;
+var lng = e.latlng.lng;
+
+document.getElementById("coords").innerHTML =
+"Clicked Lat: "+lat+
+"<br>Clicked Lng: "+lng;
+
+if(clickMarker){
+map.removeLayer(clickMarker);
+}
+
+clickMarker = L.marker([lat,lng]).addTo(map);
+
+});
+
+
+// GPS UPDATE
+function updateLocation(position){
+
+var lat = position.coords.latitude;
+var lng = position.coords.longitude;
+var accuracy = position.coords.accuracy;
+
+var location = [lat,lng];
+
+marker.setLatLng(location);
+
+map.setView(location,17);
+
+document.getElementById("coords").innerHTML =
+"Lat: "+lat+
+"<br>Lng: "+lng+
+"<br>Accuracy: "+accuracy+" m";
+
+}
+
+navigator.geolocation.watchPosition(
+
+updateLocation,
+
+function(error){
+console.log("GPS Error:",error);
+},
+
+{
+enableHighAccuracy:true,
+maximumAge:0,
+timeout:1000
+}
+
+);
+
+
+// TRAFFIC LAYER
+var trafficLayer = L.layerGroup().addTo(map);
+
+
+// GET TRAFFIC DATA
+function getTrafficData(){
+
+fetch("http://127.0.0.1:5000/traffic")
+
+.then(res => res.json())
+
+.then(data => {
+
+trafficLayer.clearLayers();
+
+if(!data.lat) return;
+
+var lat = data.lat;
+var lng = data.lng;
+
+
+// HEAVY VEHICLES
+for(let i=0;i<data.heavy;i++){
+
+L.circleMarker([lat,lng],{
+
+radius:8,
+color:"red",
+fillColor:"red",
+fillOpacity:1
+
+}).addTo(trafficLayer);
+
+}
+
+
+// CARS
+for(let i=0;i<data.car;i++){
+
+L.circleMarker([lat,lng],{
+
+radius:8,
+color:"yellow",
+fillColor:"yellow",
+fillOpacity:1
+
+}).addTo(trafficLayer);
+
+}
+
+
+// BIKES
+for(let i=0;i<data.bike;i++){
+
+L.circleMarker([lat,lng],{
+
+radius:8,
+color:"green",
+fillColor:"green",
+fillOpacity:1
+
+}).addTo(trafficLayer);
+
+}
+
+});
+
+}
+
+
+// UPDATE EVERY SECOND
+setInterval(getTrafficData,1000);
+
+</script>
+
+</body>
+
+</html>
